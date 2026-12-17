@@ -5,7 +5,7 @@
 
 namespace fsmcpp {
 	enum Signals {
-		RESUME,
+		RESUME = 0,
 		PUSH,
 		POP,
 		REPLACE
@@ -19,7 +19,7 @@ namespace fsmcpp {
 	class State {
 		private:
 			using EnterFunction		= void(*)(void);
-			using UpdateFunction	= void(*)(int);
+			using UpdateFunction	= Transition(*)(int);
 			using PauseFunction		= void(*)(void);
 			using ResumeFunction	= void(*)(void);
 			using ExitFunction		= void(*)(void);
@@ -39,10 +39,8 @@ namespace fsmcpp {
 
 		public:
 			StateMachine(State *states);
-			void push	(int stateIndex);
-			void replace(int stateIndex);
-			void pop	(void);
-			void update	(int dt);
+			int startFrom(int stateIndex);
+			int update(int dt);
 	};
 }
 
