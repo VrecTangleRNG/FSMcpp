@@ -28,13 +28,14 @@ namespace fsmcpp {
 			using ExitFunction		= void(*)(void);
 
 		public:
+			State(std::string label);
 			StateMachine *machine;
 			std::string label;
-			EnterFunction enter;
-			UpdateFunction update;
-			PauseFunction pause;
-			ResumeFunction resume;
-			ExitFunction exit;
+			EnterFunction enter = nullptr;
+			UpdateFunction update = nullptr;
+			PauseFunction pause = nullptr;
+			ResumeFunction resume = nullptr;
+			ExitFunction exit = nullptr;
 	};
 
 	class StateMachine {

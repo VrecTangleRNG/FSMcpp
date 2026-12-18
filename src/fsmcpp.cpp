@@ -1,5 +1,11 @@
 #include "fsmcpp.hpp"
 #include <cstdio>
+#include <iostream>
+#include <string>
+
+fsmcpp::State::State(std::string label) {
+	this->label = label;
+}
 
 // TODO: Study more about error messaging in c++
 fsmcpp::StateMachine::StateMachine(fsmcpp::State *states, const int size) {
@@ -34,15 +40,22 @@ int fsmcpp::StateMachine::startFrom(int stateIndex) {
 int fsmcpp::StateMachine::pop(void) {
 	this->stateStack.front()->exit();
 	this->stateStack.pop_front();
-	this->stateStack.front()->resume();
+	if (this->stateStack.size() && this->stateStack.front()->resume) {
+		this->stateStack.front()->resume();
+	}
 	return 1;
 }
 
 // TODO: Add error checking and return -1
 int fsmcpp::StateMachine::push(int stateIndex) {
-	this->stateStack.front()->pause();
+	if (this->stateStack.size() && this->stateStack.front()->pause) {
+		this->stateStack.front()->pause();
+	}
+
+	// TODO: This line cause segmentation fault
 	this->stateStack.push_front(this->states + stateIndex);
 	this->stateStack.front()->enter();
+	printf("Return push\n");
 	return 1;
 }
 
@@ -56,7 +69,7 @@ int fsmcpp::StateMachine::update(int dt) {
 
 	// Check for stateStack change
 	if (!status.signal)			return 1;
-	if (status.signal - PUSH)	this->pop();
-	if (status.signal - POP)	this->push(status.stateIndex);
+	if (status.signal - PUSH)	{ /*printf("pop\n");*/ this->pop(); }
+	if (status.signal - POP)	{ /*printf("push\n");*/ this->push(status.stateIndex); }
 	return 1;
 }

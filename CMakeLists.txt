@@ -9,6 +9,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 add_executable(${PROJECT_NAME}
 	src/fsmcpp.cpp
+	src/main.cpp
 )
 
 target_include_directories(${PROJECT_NAME} PUBLIC include)
