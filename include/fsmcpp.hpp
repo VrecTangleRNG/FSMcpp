@@ -2,13 +2,16 @@
 #define FSMCPP_H
 
 #include <deque>
+#include <string>
 
 namespace fsmcpp {
+	class StateMachine;
+
 	enum Signals {
-		RESUME = 0,
-		PUSH,
-		POP,
-		REPLACE
+		RESUME	= 0,
+		PUSH	= 1,
+		POP		= 2,
+		REPLACE	= PUSH + POP
 	};
 
 	struct Transition {
@@ -25,6 +28,8 @@ namespace fsmcpp {
 			using ExitFunction		= void(*)(void);
 
 		public:
+			StateMachine *machine;
+			std::string label;
 			EnterFunction enter;
 			UpdateFunction update;
 			PauseFunction pause;
@@ -35,11 +40,13 @@ namespace fsmcpp {
 	class StateMachine {
 		private:
 			State *states;
-			std::deque<State *> stack;
+			std::deque<State *> stateStack;
 
 		public:
-			StateMachine(State *states);
+			StateMachine(State *states, const int size);
 			int startFrom(int stateIndex);
+			int push(int stateIndex);
+			int pop(void);
 			int update(int dt);
 	};
 }
