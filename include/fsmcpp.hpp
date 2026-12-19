@@ -17,6 +17,7 @@ namespace fsmcpp {
 	struct Transition {
 		Signals signal;
 		int stateIndex;
+		std::string label;
 	};
 
 	class State {
@@ -40,15 +41,19 @@ namespace fsmcpp {
 
 	class StateMachine {
 		private:
-			State *states;
-			std::deque<State *> stateStack;
+			std::deque<const State*> states;
+			std::deque<const State*> stateStack;
+			int push(int stateIndex, std::string label);
+			int pop(void);
 
 		public:
-			StateMachine(State *states, const int size);
-			int startFrom(int stateIndex);
-			int push(int stateIndex);
-			int pop(void);
+			bool stopWhenEmpty = true;
+			void addStateDeque(const std::deque<fsmcpp::State> &stateStack);
+			void addState(const fsmcpp::State& state);
+			int startFromIndex(int stateIndex);
+			int startFromLabel(std::string label);
 			int update(int dt);
+			void printLabels(void);
 	};
 }
 

@@ -1,5 +1,5 @@
 #include "fsmcpp.hpp"
-#include <iostream>
+#include <deque>
 
 #define senter(i) states[i]->enter
 #define supdate(i) states[i]->update
@@ -8,40 +8,31 @@
 using namespace fsmcpp;
 
 int main(void) {
-	State *states[] = {
-		new State("main"),
-		new State("second"),
+	std::deque<fsmcpp::State> states = {
+		fsmcpp::State("main"),
+		fsmcpp::State("sec"),
+	};
+	states[0].enter = []() {
+		return;
+	};
+	states[0].update = [](int dt) {
+		return fsmcpp::Transition { RESUME };
 	};
 
-	senter(0) = []() {
-		std::cout << "The enter() was run from state index 0" << "\n";
-	};
-	senter(1) = []() {
-		std::cout << "The enter() was run from state index 1" << "\n";
-	};
-	supdate(0) = [](int dt) {
-		std::cout << "The update() was run from state index 0" << "\n";
-		Transition signal = { REPLACE, 1 };
-		return signal;
-	};
-	supdate(1) = [](int dt) {
-		std::cout << "The update() was run from state index 1" << "\n";
-		Transition signal = { PUSH, 2 };
-		return signal;
-	};
-	sexit(0) = []() {
-		std::cout << "The exit() was run from state index 0" << "\n";
-	};
-	sexit(1) = []() {
-		std::cout << "The exit() was run from state index 1" << "\n";
-	};
+	// Add the whole deck into the machine's state list
+	fsmcpp::StateMachine stateMachine = fsmcpp::StateMachine();
+	stateMachine.addStateDeque(states);
 
-	std::cout << "State container address: " << states << "\n";
-	std::cout << "State #0 address: " << states[0] << "\n";
-	std::cout << "State #1 address: " << states[1] << "\n";
+	// Add another state into the machine's state list, adding where the deque left off
+	const fsmcpp::State ternary = fsmcpp::State("tern");
+	stateMachine.addState(ternary);
 
-	 StateMachine *stateMachine = new StateMachine(*states, 2);
-	 stateMachine->startFrom(0);
-	 while (stateMachine->update(0)) {}
+	// Start state machine from which state in state list
+	stateMachine.startFromLabel("main");
+
+	// Run and update state machine
+	while (1) {
+		if (!stateMachine.update(0)) break;
+	}
 	return 0;
 }
