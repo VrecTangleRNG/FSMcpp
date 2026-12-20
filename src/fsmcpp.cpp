@@ -8,52 +8,48 @@ fsmcpp::State::State(std::string label) {
 	this->label = label;
 }
 
+void fsmcpp::State::enter(void)						{ warn(this->label, "enter"); return; };
+void fsmcpp::State::pause(void)						{ warn(this->label, "pause"); return; }
+void fsmcpp::State::resume(void)					{ warn(this->label, "resume"); return; }
+void fsmcpp::State::exit(void)						{ warn(this->label, "exit"); return; }
+fsmcpp::Transition fsmcpp::State::update(int dt)	{ warn(this->label, "update");
+	return fsmcpp::Transition { fsmcpp::Signals::POP };
+}
+
 // FSMCPP: StateMachine class declaration
 int fsmcpp::StateMachine::pop(void) {
-	int returnValue = 1;
-	const fsmcpp::State *oldFront = this->stateStack.front();
-	if (oldFront->exit) {
-		oldFront->exit();
-	}
-	else {
-		warn(oldFront->label, "exit");
-		returnValue = 2;
-	}
+	this->stateStack.front()->exit();
 	this->stateStack.pop_front();
+	if (this->stateStack.size() > 0) this->stateStack.front()->resume();
+	return 1;
+}
 
-	const fsmcpp::State *newFront = this->stateStack.front();
-	if (newFront->resume) {
-		newFront->resume();
+// TODO: Add input validation and messaging
+int fsmcpp::StateMachine::push(fsmcpp::Transition &signal) {
+	this->stateStack.front()->pause();
+	if (signal.stateIndex >= 0 && signal.stateIndex < this->states.size()) {
+		this->stateStack.push_front(this->states.at(signal.stateIndex));
 	}
 	else {
-		warn(newFront->label, "resume");
-		returnValue = 2;
+		for (fsmcpp::State *&s : this->states) {
+			if (signal.label == s->label) this->stateStack.push_front(s);
+			else {
+				std::cout << "fsmcpp: WARNING: " << signal.label << " state was not found\n";
+			}
+		}
 	}
-	return returnValue;
-}
-
-int fsmcpp::StateMachine::push(int stateIndex = -1, std::string label = "nolabel") {
-	int returnValue;
-	const fsmcpp::State *newFront = this->stateStack.front();
-	if (newFront->pause) {
-		newFront->pause();
-		returnValue = 1;
-	}
-	else warn(newFront->label, "pause");
-
-	this->stateStack.push_front(this->states.at(stateIndex));
 	this->stateStack.front()->enter();
-	return returnValue;
+	return 1;
 }
 
-void fsmcpp::StateMachine::addStateDeque(const std::deque<fsmcpp::State> &stateStack) {
-	for (const fsmcpp::State &state : stateStack) {
+void fsmcpp::StateMachine::addStateDeque(std::deque<fsmcpp::State> &stateStack) {
+	for (fsmcpp::State &state : stateStack) {
 		this->states.push_back(&state);
 	}
 	return;
 }
 
-void fsmcpp::StateMachine::addState(const fsmcpp::State& state) {
+void fsmcpp::StateMachine::addState(fsmcpp::State &state) {
 	this->states.push_back(&state);
 	return;
 }
@@ -77,7 +73,7 @@ int fsmcpp::StateMachine::startFromLabel(std::string label) {
 		std::cout << "fsmcpp: ERROR: The stack is not empty\n";
 		return -1;
 	}
-	for (const fsmcpp::State *state : this->states) {
+	for (fsmcpp::State *state : this->states) {
 		if (label == state->label)
 		{
 			this->stateStack.push_front(state);
@@ -99,7 +95,7 @@ int fsmcpp::StateMachine::update(int dt) {
 	// Check for stateStack change
 	if (!status.signal)			return 1;
 	if (status.signal - PUSH)	{ /*printf("pop\n");*/ this->pop(); }
-	if (status.signal - POP)	{ /*printf("push\n");*/ this->push(status.stateIndex); }
+	if (status.signal - POP)	{ /*printf("push\n");*/ this->push(status); }
 	if (this->stateStack.size() < 1) return 0;
 	return 1;
 }

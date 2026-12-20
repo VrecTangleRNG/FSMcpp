@@ -2,6 +2,7 @@
 #define FSMCPP_H
 
 #include <deque>
+#include <memory>
 #include <string>
 
 namespace fsmcpp {
@@ -25,6 +26,7 @@ namespace fsmcpp {
 			State(std::string label);
 			StateMachine *machine;
 			std::string label;
+			virtual ~State() = default;
 			virtual void enter(void);
 			virtual Transition update(int);
 			virtual void pause(void);
@@ -34,15 +36,15 @@ namespace fsmcpp {
 
 	class StateMachine {
 		private:
-			std::deque<const State*> states;
-			std::deque<const State*> stateStack;
-			int push(int stateIndex, std::string label);
+			std::deque<State*> states;
+			std::deque<State*> stateStack;
+			int push(Transition &signal);
 			int pop(void);
 
 		public:
 			bool stopWhenEmpty = true;
-			void addStateDeque(const std::deque<State> &stateStack);
-			void addState(const State& state);
+			void addState(State &state);
+			void addStateDeque(std::deque<fsmcpp::State> &stateStack);
 			int startFromIndex(int stateIndex);
 			int startFromLabel(std::string label);
 			int update(int dt);
