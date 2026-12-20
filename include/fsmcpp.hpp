@@ -21,22 +21,15 @@ namespace fsmcpp {
 	};
 
 	class State {
-		private:
-			using EnterFunction		= void(*)(void);
-			using UpdateFunction	= Transition(*)(int);
-			using PauseFunction		= void(*)(void);
-			using ResumeFunction	= void(*)(void);
-			using ExitFunction		= void(*)(void);
-
 		public:
 			State(std::string label);
 			StateMachine *machine;
 			std::string label;
-			EnterFunction enter = nullptr;
-			UpdateFunction update = nullptr;
-			PauseFunction pause = nullptr;
-			ResumeFunction resume = nullptr;
-			ExitFunction exit = nullptr;
+			virtual void enter(void);
+			virtual Transition update(int);
+			virtual void pause(void);
+			virtual void resume(void);
+			virtual void exit(void);
 	};
 
 	class StateMachine {
@@ -48,8 +41,8 @@ namespace fsmcpp {
 
 		public:
 			bool stopWhenEmpty = true;
-			void addStateDeque(const std::deque<fsmcpp::State> &stateStack);
-			void addState(const fsmcpp::State& state);
+			void addStateDeque(const std::deque<State> &stateStack);
+			void addState(const State& state);
 			int startFromIndex(int stateIndex);
 			int startFromLabel(std::string label);
 			int update(int dt);

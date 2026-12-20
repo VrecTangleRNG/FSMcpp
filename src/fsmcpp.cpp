@@ -1,6 +1,7 @@
 #include "fsmcpp.hpp"
 #include <iostream>
 #include <string>
+#define warn(l, f) std::cout << "fsmcpp: WARNING: state label " << l << " has no [" << f << "] function\n"
 
 // FSMCPP: State class declaration
 fsmcpp::State::State(std::string label) {
@@ -9,18 +10,26 @@ fsmcpp::State::State(std::string label) {
 
 // FSMCPP: StateMachine class declaration
 int fsmcpp::StateMachine::pop(void) {
-	this->stateStack.front()->exit();
+	int returnValue = 1;
+	const fsmcpp::State *oldFront = this->stateStack.front();
+	if (oldFront->exit) {
+		oldFront->exit();
+	}
+	else {
+		warn(oldFront->label, "exit");
+		returnValue = 2;
+	}
 	this->stateStack.pop_front();
 
 	const fsmcpp::State *newFront = this->stateStack.front();
 	if (newFront->resume) {
 		newFront->resume();
-		return 1;
 	}
 	else {
-		std::cout << "fsmcpp: WARNING: state label " << newFront->label << " has no resume function\n";
-		return 2;
+		warn(newFront->label, "resume");
+		returnValue = 2;
 	}
+	return returnValue;
 }
 
 int fsmcpp::StateMachine::push(int stateIndex = -1, std::string label = "nolabel") {
@@ -30,10 +39,7 @@ int fsmcpp::StateMachine::push(int stateIndex = -1, std::string label = "nolabel
 		newFront->pause();
 		returnValue = 1;
 	}
-	else {
-		std::cout << "fsmcpp: WARNING: state label " << newFront->label << " has no pause function\n";
-		returnValue = 2;
-	}
+	else warn(newFront->label, "pause");
 
 	this->stateStack.push_front(this->states.at(stateIndex));
 	this->stateStack.front()->enter();
@@ -48,7 +54,7 @@ void fsmcpp::StateMachine::addStateDeque(const std::deque<fsmcpp::State> &stateS
 }
 
 void fsmcpp::StateMachine::addState(const fsmcpp::State& state) {
-	this->states.push_front(&state);
+	this->states.push_back(&state);
 	return;
 }
 

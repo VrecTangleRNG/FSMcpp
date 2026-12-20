@@ -1,9 +1,6 @@
 #include "fsmcpp.hpp"
 #include <deque>
-
-#define senter(i) states[i]->enter
-#define supdate(i) states[i]->update
-#define sexit(i) states[i]->exit
+#include <iostream>
 
 using namespace fsmcpp;
 
@@ -16,7 +13,13 @@ int main(void) {
 		return;
 	};
 	states[0].update = [](int dt) {
-		return fsmcpp::Transition { RESUME };
+		return fsmcpp::Transition { PUSH, 0 };
+	};
+	states[1].enter = []() {
+		return;
+	};
+	states[1].update = [](int dt) {
+		return fsmcpp::Transition { POP };
 	};
 
 	// Add the whole deck into the machine's state list
