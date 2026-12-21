@@ -33,7 +33,7 @@ class CustomSecond : public fsmcpp::State {
 		}
 
 		void exit() override {
-			std::cout << "Exiting [secondary] state, back to [primary]\n";
+			std::cout << "Exiting [secondary] state...\n";
 			return;
 		}
 };
