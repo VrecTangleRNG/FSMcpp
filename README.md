@@ -14,7 +14,7 @@ A finite state machine implementation mainly for game development in form of lib
 
 ## Preview Code
 In the main file:
-```
+```cpp
 #include "fsmcpp.hpp"
 #include <memory>
 
@@ -38,7 +38,7 @@ int main(void) {
 }
 ```
 File somewhere defining derived State class:
-```
+```cpp
 // There are other procedure to everride as well like pause and resume.
 class CustomState : public fsmcpp::State {
     public:
