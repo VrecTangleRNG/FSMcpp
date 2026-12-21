@@ -2,7 +2,6 @@
 #define FSMCPP_H
 
 #include <deque>
-#include <memory>
 #include <string>
 
 namespace fsmcpp {
@@ -44,7 +43,6 @@ namespace fsmcpp {
 		public:
 			bool stopWhenEmpty = true;
 			void addState(State &state);
-			void addStateDeque(std::deque<fsmcpp::State> &stateStack);
 			int startFromIndex(int stateIndex);
 			int startFromLabel(std::string label);
 			int update(int dt);

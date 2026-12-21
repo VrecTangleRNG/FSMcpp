@@ -4,7 +4,7 @@
 #include <memory>
 
 class CustomState : public fsmcpp::State {
-	public: 
+	public:
 		CustomState() : fsmcpp::State("primary") {};
 
 		void enter() override {
@@ -14,7 +14,7 @@ class CustomState : public fsmcpp::State {
 
 		fsmcpp::Transition update(int dt) override {
 			std::cout << "Here, we are in update of [primary]\n";
-			return fsmcpp::Transition { fsmcpp::Signals::PUSH, -1, "secondary" };
+			return fsmcpp::Transition { fsmcpp::Signals::REPLACE, -1, "secondary" };
 		}
 };
 
@@ -29,7 +29,7 @@ class CustomSecond : public fsmcpp::State {
 
 		fsmcpp::Transition update(int dt) override {
 			std::cout << "Here, we are in update of [secondary]\n";
-			return fsmcpp::Transition { fsmcpp::Signals::PUSH, -1, "secondary" };
+			return fsmcpp::Transition { fsmcpp::Signals::POP };
 		}
 
 		void exit() override {
@@ -39,17 +39,13 @@ class CustomSecond : public fsmcpp::State {
 };
 
 int main(void) {
-	std::unique_ptr<fsmcpp::State> first = std::make_unique<CustomState>();
-
-	/*
-	std::deque<fsmcpp::State> states = {
-		fsmcpp::State("secondary"),
-		fsmcpp::State("ternary"),
-	};
-	*/
+	std::deque<std::unique_ptr<fsmcpp::State>> states;
+	states.push_back(std::make_unique<CustomState>());
+	states.push_back(std::make_unique<CustomSecond>());
 
 	fsmcpp::StateMachine machine = fsmcpp::StateMachine();
-	machine.addState(*first);
+	machine.addState(*states.at(0));
+	machine.addState(*states.at(1));
 	machine.startFromLabel("primary");
 	while (true) {
 		if (!machine.update(0)) break;

@@ -26,27 +26,17 @@ int fsmcpp::StateMachine::pop(void) {
 
 // TODO: Add input validation and messaging
 int fsmcpp::StateMachine::push(fsmcpp::Transition &signal) {
-	this->stateStack.front()->pause();
+	if (this->stateStack.size() > 0) this->stateStack.front()->pause();
 	if (signal.stateIndex >= 0 && signal.stateIndex < this->states.size()) {
 		this->stateStack.push_front(this->states.at(signal.stateIndex));
 	}
 	else {
-		for (fsmcpp::State *&s : this->states) {
+		for (fsmcpp::State *s : this->states) {
 			if (signal.label == s->label) this->stateStack.push_front(s);
-			else {
-				std::cout << "fsmcpp: WARNING: " << signal.label << " state was not found\n";
-			}
 		}
 	}
 	this->stateStack.front()->enter();
 	return 1;
-}
-
-void fsmcpp::StateMachine::addStateDeque(std::deque<fsmcpp::State> &stateStack) {
-	for (fsmcpp::State &state : stateStack) {
-		this->states.push_back(&state);
-	}
-	return;
 }
 
 void fsmcpp::StateMachine::addState(fsmcpp::State &state) {
