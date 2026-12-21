@@ -2,15 +2,15 @@
 A finite state machine implementation mainly for game development in form of library, written in C++
 
 ## Table of Contents
-[Table of Contents](#table-of-contents)
-[Preview Code](#preview-code)
-[Features](#features)
-[Installation](#installation)
-    [Compiled](#compiled)
-    [Power User](#power-user)
-        [Static Library](#static-library)
-        [Dynamic Library](#dynamic-library)
-[Usage](#usage)
+- [Table of Contents](#table-of-contents)
+- [Preview Code](#preview-code)
+- [Features](#features)
+- [Installation](#installation)
+    - [Compiled](#compiled)
+    - [Power User](#power-user)
+        - [Static Library](#static-library)
+        - [Dynamic Library](#dynamic-library)
+- [Usage](#usage)
 
 ## Preview Code
 In the main file:
@@ -26,59 +26,60 @@ int main(void) {
     auto stateone = std::make_unique<CustomState>();
     auto statetwo = std::make_unique<CustomSecond>();
 
-	fsmcpp::StateMachine machine = fsmcpp::StateMachine();
-	machine.addState(*stateone);
-	machine.addState(*statetwo);
-	machine.startFromLabel("primary");
-	while (true) {
-		if (!machine.update(0)) break;
-	}
+    fsmcpp::StateMachine machine = fsmcpp::StateMachine();
+    machine.addState(*stateone);
+    machine.addState(*statetwo);
+    machine.startFromLabel("primary");
+    while (true) {
+        if (!machine.update(0)) break;
+    }
 
-	return 0;
+    return 0;
 }
 ```
 File somewhere defining derived State class:
 ```
 // There are other procedure to everride as well like pause and resume.
 class CustomState : public fsmcpp::State {
-	public:
-		CustomState() : fsmcpp::State("primary") {};
+    public:
+        CustomState() : fsmcpp::State("primary") {};
 
-		void enter() override {
-			std::cout << "Hello, this is the [primary] state entry point\n";
-			return;
-		}
+        void enter() override {
+            std::cout << "Hello, this is the [primary] state entry point\n";
+            return;
+        }
 
-		fsmcpp::Transition update(int dt) override {
-			std::cout << "Here, we are in update of [primary]\n";
-			return fsmcpp::Transition { fsmcpp::Signals::REPLACE, -1, "secondary" };
-		}
+        fsmcpp::Transition update(int dt) override {
+            std::cout << "Here, we are in update of [primary]\n";
+            return fsmcpp::Transition { fsmcpp::Signals::REPLACE, -1, "secondary" };
+        }
 };
 
 class CustomSecond : public fsmcpp::State {
-	public:
-		CustomSecond() : fsmcpp::State("secondary") {};
+    public:
+        CustomSecond() : fsmcpp::State("secondary") {};
 
-		void enter() override {
-			std::cout << "Hello, this is the [secondary] state entry point\n";
-			return;
-		}
+        void enter() override {
+            std::cout << "Hello, this is the [secondary] state entry point\n";
+            return;
+        }
 
-		fsmcpp::Transition update(int dt) override {
-			std::cout << "Here, we are in update of [secondary]\n";
-			return fsmcpp::Transition { fsmcpp::Signals::POP };
-		}
+        fsmcpp::Transition update(int dt) override {
+            std::cout << "Here, we are in update of [secondary]\n";
+            return fsmcpp::Transition { fsmcpp::Signals::POP };
+        }
 
-		void exit() override {
-			std::cout << "Exiting [secondary] state...\n";
-			return;
-		}
+        void exit() override {
+            std::cout << "Exiting [secondary] state...\n";
+            return;
+        }
 };
 ```
 
 ## Features
 - Implements StateMachine class ready for use, just derive State class and run the machine.
 - Each State class has `enter`, `update`, `pause`, `resume`, and `exit` virtual method.
+- Controll state flow using return value of the `update` method, that is using `Transition` struct.
 - Machine doesn't throw error when one or more of the mentioned State method above didn't defined yet.
 - Compile-it-yourself library so that it can be compiled into static or dynamic library depending on usage.
 
