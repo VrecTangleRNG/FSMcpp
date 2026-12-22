@@ -1,9 +1,12 @@
 # FSMcpp
-A finite state machine implementation mainly for game development in form of library, written in C++
+A finite state machine implementation mainly for game development purpose in form of class library,
+written in C++
 
 ## Table of Contents
 - [Table of Contents](#table-of-contents)
+- [Background](#background)
 - [Preview Code](#preview-code)
+- [Design](#design)
 - [Features](#features)
 - [Installation](#installation)
     - [Copy the Source Codes](#copy-the-source-codes)
@@ -12,6 +15,17 @@ A finite state machine implementation mainly for game development in form of lib
         - [Shared Library](#shared-library)
 - [Usage](#usage)
 - [Contributions](#contributions)
+
+## Background
+I have been experimented making games in many different language, starting form the old programming language C
+with raylib and transitioning to Typescript with pixi.js, where most of those game was written in Typescript.
+So, from those experience, i have noticed a so-called "Design Pattern" that always appear in those games, that
+is state machine. State machine controls the state of our game and even each of the game entities, like for
+example transitioning from main menu state to gameplay state, or changing the player state from standing still
+to moving, that is such a common problem in programming game logic. But the problem with that is writing state
+machine is tedious and time consuming, at least for me. Fortunately, there's a law in writing a good code and
+that is Reusability and Single Responsibility Code. In my oppinion, this implies that finite state machine
+must be reusable across many project and it should only have one purpose, to control the game logic.
 
 ## Preview Code
 In the main file:
@@ -76,6 +90,21 @@ class CustomSecond : public fsmcpp::State {
 };
 ```
 
+## Design
+The implemented state machine follows the principle of state stacking, where in this case the topmost state
+pushed to state stack is controlling the program flow, it can push another state which make it switch position
+to take the controller responsibility, pop itself out of the stack. All state has has 5 function, that is
+enter function (run whenever it is added into stack), update function (it runs in loop as long it is inside
+the stack), pause function (triggered when it no longer the topmost state), resume function (the vice versa of
+pause function), and exit function (triggered when popped from the stack), where each of those function must be
+overridden so that it is extendable by the user implementation. The stack of the state machine
+will update all of the state machine pushed into, from top to bottom of the stack by running each of the
+state's update function. The state machine update function also has return value, 1 if the stack is not empty
+and 0 if otherwise, useful if the update function was provided into `while` loop. The state and state machine
+was also meant to be nestable with another state machine, for example a state has state machine object and some
+state objects as class parameter in it and it will run the state machine as long as the parent state was inside
+outer state machine, where we can use them to implement almost all of the game features.
+
 ## Features
 - Implemented `StateMachine` class ready for use, just derive `State` class and run the machine.
 - Each `State` class has `enter`, `update`, `pause`, `resume`, and `exit` virtual method.
@@ -121,7 +150,8 @@ g++ -shared ./fsmcpp.o -o libfsmcpp.so
 This will output `fsmcpp.o` and `libfsmcpp.so`.
 
 ## Usage
-I will write the documentation soon enough, trust.
+I will write the documentation soon enough, trust. For now, just analyze the [Preview Code](#preview-code) and
+try to get some understanding on how the state machine works.
 
 ## Contributions
 - This project was made and maintained by myself, [VrecTangleRNG](https://github.com/VrecTangleRNG).
