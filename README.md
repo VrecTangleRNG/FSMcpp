@@ -11,13 +11,12 @@ A finite state machine implementation mainly for game development in form of lib
         - [Static Library](#static-library)
         - [Shared Library](#shared-library)
 - [Usage](#usage)
-- [Documentation](#documentation)
+- [Contributions](#contributions)
 
 ## Preview Code
 In the main file:
 ```cpp
 #include "fsmcpp.hpp"
-#include <memory>
 
 // Place the definition file somewhere
 class CustomState : public fsmcpp::State {};
@@ -83,9 +82,12 @@ class CustomSecond : public fsmcpp::State {
 - Controll state flow using return value of the `update` method, that is using `Transition` struct.
 - Machine doesn't throw error when one or more of the mentioned State method above didn't defined yet.
 - Compile-it-yourself library so that it can be compiled into static or shared library depending on usage.
+- Some C++ standard libraries already included in header file: `<deque>`, `<string>`, and `<memory>`.
 
 ## Installation
-There are two methods to install and get this library to your machine, each with their own caveats.
+There are two methods to install and get this library to your machine, each with their own caveats. Make sure
+in each installation method to always include the single header file `fsmcpp.hpp` in your project's `include`
+directory.
 ### Copy the Source Codes
 This is the eaiest installation method, just copy the source code in `src` and its header file in `include`
 which each file was named respectively `fsmcpp.cpp` and `fsmcpp.hpp`.
@@ -117,5 +119,8 @@ g++ -shared ./fsmcpp.o -o libfsmcpp.so
 This will output  `libfsmcpp.so`.
 
 ## Usage
+I will write the documentation soon enough, trust.
 
-## Documentation
+## Contributions
+- This project was made and maintained by myself, [VrecTangleRNG](https://github.com/VrecTangleRNG).
+- Everyone are open to push any issues about bugs and request features.
