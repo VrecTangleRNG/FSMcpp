@@ -77,10 +77,11 @@ class CustomSecond : public fsmcpp::State {
 ```
 
 ## Features
-- Implements StateMachine class ready for use, just derive State class and run the machine.
-- Each State class has `enter`, `update`, `pause`, `resume`, and `exit` virtual method.
-- Controll state flow using return value of the `update` method, that is using `Transition` struct.
+- Implemented `StateMachine` class ready for use, just derive `State` class and run the machine.
+- Each `State` class has `enter`, `update`, `pause`, `resume`, and `exit` virtual method.
+- Controll state flow using return value of the `update` method, that is `Transition` struct.
 - Machine doesn't throw error when one or more of the mentioned State method above didn't defined yet.
+- Single file source code and header file for the sake of simplicity.
 - Compile-it-yourself library so that it can be compiled into static or shared library depending on usage.
 - Some C++ standard libraries already included in header file: `<deque>`, `<string>`, and `<memory>`.
 
@@ -90,11 +91,12 @@ in each installation method to always include the single header file `fsmcpp.hpp
 directory.
 ### Copy the Source Codes
 This is the eaiest installation method, just copy the source code in `src` and its header file in `include`
-which each file was named respectively `fsmcpp.cpp` and `fsmcpp.hpp`.
+which each file was named respectively `fsmcpp.cpp` and `fsmcpp.hpp`. Then compile the code along with your
+project's codes.
 ### Compiled
 First, clone this repo and get into that directory:
 ```sh
-git clone https://github.com/VrecTangleRNG/FSMcpp.git fsmcpp
+git clone https://github.com/VrecTangleRNG/FSMcpp.git fsmcpp &&
 cd fsmcpp/
 ```
 Optionally read and edit code in `./src/fsmcpp.cpp`.
@@ -113,10 +115,10 @@ The output of the command above is `libfsmcpp.a`.
 #### Shared Library
 Compile the source code and link into shared library:
 ```sh
-g++ -c -fPIC ./src/fsmcpp.cpp -I ./include/
+g++ -c -fPIC ./src/fsmcpp.cpp -I ./include/ &&
 g++ -shared ./fsmcpp.o -o libfsmcpp.so
 ```
-This will output  `libfsmcpp.so`.
+This will output `fsmcpp.o` and `libfsmcpp.so`.
 
 ## Usage
 I will write the documentation soon enough, trust.
