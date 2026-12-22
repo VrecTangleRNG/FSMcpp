@@ -6,11 +6,12 @@ A finite state machine implementation mainly for game development in form of lib
 - [Preview Code](#preview-code)
 - [Features](#features)
 - [Installation](#installation)
+    - [Copy the Source Codes](#copy-the-source-codes)
     - [Compiled](#compiled)
-    - [Power User](#power-user)
         - [Static Library](#static-library)
-        - [Dynamic Library](#dynamic-library)
+        - [Shared Library](#shared-library)
 - [Usage](#usage)
+- [Documentation](#documentation)
 
 ## Preview Code
 In the main file:
@@ -81,12 +82,40 @@ class CustomSecond : public fsmcpp::State {
 - Each State class has `enter`, `update`, `pause`, `resume`, and `exit` virtual method.
 - Controll state flow using return value of the `update` method, that is using `Transition` struct.
 - Machine doesn't throw error when one or more of the mentioned State method above didn't defined yet.
-- Compile-it-yourself library so that it can be compiled into static or dynamic library depending on usage.
+- Compile-it-yourself library so that it can be compiled into static or shared library depending on usage.
 
 ## Installation
+There are two methods to install and get this library to your machine, each with their own caveats.
+### Copy the Source Codes
+This is the eaiest installation method, just copy the source code in `src` and its header file in `include`
+which each file was named respectively `fsmcpp.cpp` and `fsmcpp.hpp`.
 ### Compiled
-### Power User
+First, clone this repo and get into that directory:
+```sh
+git clone https://github.com/VrecTangleRNG/FSMcpp.git fsmcpp
+cd fsmcpp/
+```
+Optionally read and edit code in `./src/fsmcpp.cpp`.
+After that, follow one of these steps to compile the source code into static or shared library.
 #### Static Library
-#### Dynamic Library
+Compile the source code:
+```sh
+g++ -c ./src/fsmcpp.cpp -I include/
+```
+This generates `fsmcpp.o` file, and that's it for the library has been compiled and ready to be linked.
+Optionally, if you want to archive it into a proper static library:
+```sh
+ar rcs libfsmcpp.a fsmcpp.o
+```
+The output of the command above is `libfsmcpp.a`.
+#### Shared Library
+Compile the source code and link into shared library:
+```sh
+g++ -c -fPIC ./src/fsmcpp.cpp -I ./include/
+g++ -shared ./fsmcpp.o -o libfsmcpp.so
+```
+This will output  `libfsmcpp.so`.
 
 ## Usage
+
+## Documentation
